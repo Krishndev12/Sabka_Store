@@ -1,16 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
+
 import Home from "./Components/Home";
 import Profile from "./Components/Profile";
 import Cart from "./Components/Cart";
 import Navbar from "./Components/Navbar";
-Profile;
-Cart;
+import Footer from "./Components/Footer";
+import Contact from "./Components/Contact";
+import ProductDetails from "./Components/ProductDetails";
+import Checkout from "./Components/Checkout";
+import { Toaster } from "react-hot-toast";
+
 const App = () => {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [categories, setCategories] = useState([]);
 
-  // const [theme, setTheme] = useState("light");
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("theme") || "light";
   });
@@ -18,13 +22,26 @@ const App = () => {
   useEffect(() => {
     localStorage.setItem("theme", theme);
   }, [theme]);
-  
+
   const toggleTheme = () => {
     setTheme((prev) => (prev === "light" ? "dark" : "light"));
   };
 
   return (
     <>
+      <Toaster
+        position="top-center"
+        reverseOrder={false}
+        toastOptions={{
+          duration: 2000,
+          style: {
+            borderRadius: "10px",
+            background: "#333",
+            color: "#fff",
+          },
+        }}
+      />
+
       <div>
         <Navbar
           selectedCategory={selectedCategory}
@@ -33,6 +50,7 @@ const App = () => {
           theme={theme}
           toggleTheme={toggleTheme}
         />
+
         <Routes>
           <Route
             path="/"
@@ -41,10 +59,10 @@ const App = () => {
                 selectedCategory={selectedCategory}
                 setCategories={setCategories}
                 theme={theme}
-                toggleTheme={toggleTheme}
               />
             }
           />
+
           <Route
             path="/home"
             element={
@@ -52,19 +70,31 @@ const App = () => {
                 selectedCategory={selectedCategory}
                 setCategories={setCategories}
                 theme={theme}
-                toggleTheme={toggleTheme}
               />
             }
           />
+
+          <Route
+            path="/product/:id"
+            element={<ProductDetails theme={theme} />}
+          />
+
           <Route
             path="/profile"
             element={<Profile theme={theme} toggleTheme={toggleTheme} />}
           />
+
           <Route
             path="/cart"
             element={<Cart theme={theme} toggleTheme={toggleTheme} />}
           />
+
+          <Route path="/contact" element={<Contact theme={theme} />} />
+
+          <Route path="/checkout" element={<Checkout theme={theme} />} />
         </Routes>
+
+        <Footer theme={theme} />
       </div>
     </>
   );

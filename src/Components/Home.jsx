@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import Loader from "./Loader";
 import { useDispatch } from "react-redux";
 import { addItem } from "../Utils/CartSlice";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 const api = "https://dummyjson.com/products";
 
@@ -9,6 +11,7 @@ const Home = ({ selectedCategory, setCategories, theme }) => {
   const [prod, setProd] = useState([]);
 
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const isDark = theme === "dark";
 
@@ -47,64 +50,139 @@ const Home = ({ selectedCategory, setCategories, theme }) => {
       </h1>
 
       {prod.length > 0 ? (
-        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {filteredProducts.map((item) => (
-            <div
-              key={item.id}
-              className={`rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${
-                isDark ? "bg-slate-800" : "bg-white"
-              }`}
-            >
-              {/* Product Image */}
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredProducts.map((item) => {
+            const discountedPrice = (
+              item.price -
+              (item.price * item.discountPercentage) / 100
+            ).toFixed(2);
+
+            return (
               <div
-                className={`h-56 flex items-center justify-center p-5 ${
-                  isDark ? "bg-slate-700" : "bg-slate-50"
+                key={item.id}
+                onClick={() => navigate(`/product/${item.id}`)}
+                className={`cursor-pointer rounded-2xl overflow-hidden border shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${
+                  isDark
+                    ? "bg-slate-800 border-slate-700"
+                    : "bg-white border-slate-200"
                 }`}
               >
-                <img
-                  src={item.images[0]}
-                  alt={item.title}
-                  className="h-full w-full object-contain"
-                />
-              </div>
-
-              {/* Product Details */}
-              <div className="p-5">
-                <h2
-                  className={`text-lg font-semibold line-clamp-1 ${
-                    isDark ? "text-white" : "text-slate-800"
+                {/* Product Image */}
+                <div
+                  className={`relative h-64 flex items-center justify-center p-6 ${
+                    isDark ? "bg-slate-700" : "bg-slate-50"
                   }`}
                 >
-                  {item.title}
-                </h2>
+                  <img
+                    src={item.images[0]}
+                    alt={item.title}
+                    className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
+                  />
 
-                <span className="inline-block mt-2 px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full capitalize">
-                  {item.category}
-                </span>
-
-                <p
-                  className={`text-sm mt-2 line-clamp-2 min-h-10 ${
-                    isDark ? "text-slate-400" : "text-slate-500"
-                  }`}
-                >
-                  {item.description}
-                </p>
-
-                <div className="flex items-center justify-between mt-5">
-                  <span className="text-xl font-bold text-indigo-500">
-                    ${item.price}
+                  {/* Discount Badge */}
+                  <span className="absolute top-4 left-4 bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                    {Math.round(item.discountPercentage)}% OFF
                   </span>
 
-                  <button
-                    onClick={() => dispatch(addItem(item))}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200 cursor-pointer"
+                  {/* Availability Badge */}
+                  <span
+                    className={`absolute top-4 right-4 text-xs font-semibold px-3 py-1.5 rounded-full ${
+                      item.stock > 0
+                        ? "bg-green-100 text-green-700"
+                        : "bg-red-100 text-red-700"
+                    }`}
                   >
-                    Add to Cart
-                  </button>
+                    {item.stock > 0 ? "In Stock" : "Out of Stock"}
+                  </span>
+                </div>
+
+                {/* Product Details */}
+                <div className="p-5">
+                  {/* Brand and Category */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-sm font-semibold ${
+                        isDark ? "text-indigo-400" : "text-indigo-600"
+                      }`}
+                    >
+                      {item.brand || "Unbranded"}
+                    </span>
+
+                    <span className="text-xs font-medium capitalize bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
+                      {item.category}
+                    </span>
+                  </div>
+
+                  {/* Product Title */}
+                  <h2
+                    className={`text-lg font-bold mt-3 line-clamp-1 ${
+                      isDark ? "text-white" : "text-slate-800"
+                    }`}
+                  >
+                    {item.title}
+                  </h2>
+
+                  {/* Description */}
+                  <p
+                    className={`text-sm mt-2 line-clamp-2 min-h-10 ${
+                      isDark ? "text-slate-400" : "text-slate-500"
+                    }`}
+                  >
+                    {item.description}
+                  </p>
+
+                  {/* Rating and Reviews */}
+                  <div className="flex items-center gap-2 mt-3">
+                    <span className="text-yellow-500 text-sm">★</span>
+
+                    <span
+                      className={`text-sm font-semibold ${
+                        isDark ? "text-white" : "text-slate-800"
+                      }`}
+                    >
+                      {item.rating}
+                    </span>
+
+                    <span className="text-xs text-slate-500">
+                      ({item.reviews?.length || 0} reviews)
+                    </span>
+                  </div>
+
+                  {/* Price and Add to Cart */}
+                  <div className="flex items-center justify-between gap-3 mt-5">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl font-bold text-indigo-500">
+                          ${discountedPrice}
+                        </span>
+
+                        <span className="text-sm text-slate-400 line-through">
+                          ${item.price}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-green-600 font-medium mt-1">
+                        You save $
+                        {(item.price - Number(discountedPrice)).toFixed(2)}
+                      </p>
+                    </div>
+
+                    <button
+                      disabled={item.stock <= 0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        dispatch(addItem(item));
+                        toast.success("Product added to cart!");
+                      }}
+                      className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-400 disabled:cursor-not-allowed text-white px-4 py-2.5 rounded-lg font-semibold text-sm transition-colors duration-200 cursor-pointer"
+                    >
+                      Add to Cart
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <Loader />

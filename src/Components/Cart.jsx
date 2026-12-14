@@ -6,6 +6,7 @@ import {
   increaseQuantity,
   decreaseQuantity,
 } from "../Utils/CartSlice";
+import toast from "react-hot-toast";
 
 const Cart = ({ theme }) => {
   const data = useSelector((store) => store.Cart);
@@ -79,7 +80,15 @@ const Cart = ({ theme }) => {
                 {/* Quantity Controls */}
                 <div className="flex items-center gap-3">
                   <button
-                    onClick={() => dispatch(decreaseQuantity(item))}
+                    onClick={() => {
+                      if (item.quantity === 1) {
+                        dispatch(decreaseQuantity(item));
+                        toast.success("Product removed from cart!");
+                      } else {
+                        dispatch(decreaseQuantity(item));
+                        toast.success("Quantity decreased!");
+                      }
+                    }}
                     className={`p-2 rounded-lg transition ${
                       isDark
                         ? "bg-slate-700 text-white hover:bg-slate-600"
@@ -98,7 +107,10 @@ const Cart = ({ theme }) => {
                   </span>
 
                   <button
-                    onClick={() => dispatch(increaseQuantity(item))}
+                    onClick={() => {
+                      dispatch(increaseQuantity(item));
+                      toast.success("Quantity increased!");
+                    }}
                     className={`p-2 rounded-lg transition ${
                       isDark
                         ? "bg-slate-700 text-white hover:bg-slate-600"
@@ -111,7 +123,10 @@ const Cart = ({ theme }) => {
 
                 {/* Remove Button */}
                 <button
-                  onClick={() => dispatch(removeItem(item))}
+                  onClick={() => {
+                    dispatch(removeItem(item));
+                    toast.success("Product removed from cart!");
+                  }}
                   className="p-3 text-red-500 hover:bg-red-500/10 rounded-xl transition"
                   title="Remove item"
                 >
